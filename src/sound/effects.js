@@ -385,3 +385,91 @@ const EFFECTS = {
     });
   },
 };
+
+const LOOPS = {
+  steam: () => {
+    const n = noise(201);
+    const f = filter(0.6);
+    return loop(
+      3,
+      0.5,
+      (t) => f(n(), 4200 + 900 * sin((TAU * t) / 3)).band * (0.8 + 0.2 * sin((TAU * t * 2) / 3)),
+    );
+  },
+  night: () => {
+    const n = noise(203);
+    const f = filter(0.6);
+    const chirr = (t, hz, every, count) => {
+      const u = t % every;
+      const k = floor(u * 26);
+      return k < count ? sin(TAU * hz * t) * sin(Math.PI * ((u * 26) % 1)) ** 2 : 0;
+    };
+    return loop(
+      4,
+      0.5,
+      (t) => chirr(t, 4250, 1, 9) * 0.6 + chirr(t + 0.45, 3720, 4 / 3, 7) * 0.32 + f(n(), 260).low * 0.35,
+      0.35,
+      true,
+    );
+  },
+  engine: () => {
+    const n = noise(207);
+    const r = random(209);
+    const F = 34; // putaran bulat dalam dua detik supaya sambungannya pas
+    const parts = Array.from({ length: 22 }, (_, i) => [
+      ((i + 1) * F) / 2,
+      (0.35 + r()) * ((i % 2 ? 1 : 0.4) / (1 + i * 0.22)),
+      r() * TAU,
+    ]);
+    const f = filter(0.8);
+    return loop(
+      2,
+      0.7,
+      (t) => {
+        let x = 0;
+        for (const [hz, g, p] of parts) x += g * sin(TAU * hz * t + p);
+        return Math.tanh(x * 0.7) + f(n(), 900).band * (0.3 + 0.35 * max(0, sin(TAU * F * t)) ** 3);
+      },
+      0.05,
+      true,
+    );
+  },
+  road: () => {
+    const n = noise(211);
+    const f = filter(0.6);
+    const g = filter(0.8);
+    return loop(3, 0.6, (t) => {
+      const w = n();
+      return f(w, 380).low + g(w, 1500).band * (0.18 + 0.06 * sin(TAU * t));
+    });
+  },
+  morning: () => {
+    const n = noise(213);
+    const f = filter(0.6);
+    const r = random(217);
+    const notes = [];
+    for (let at = 0.3; at < 7.2; at += 0.7 + r() * 0.9) {
+      const base = 2500 + r() * 1500;
+      const count = 2 + floor(r() * 4);
+      for (let k = 0; k < count; k++)
+        notes.push({
+          at: at + k * 0.115,
+          f: base * (1 + r() * 0.12),
+          up: r() > 0.4 ? 1 : -1,
+          g: 0.3 + 0.5 * r(),
+        });
+    }
+    return loop(8, 0.5, (t) => {
+      let x = f(n(), 330).low * (0.2 + 0.06 * sin((TAU * t) / 4));
+      for (const o of notes) {
+        const u = t - o.at;
+        if (u > 0 && u < 0.085)
+          x += o.g * sin(TAU * (o.f * u + o.up * 5200 * u * u)) * sin((Math.PI * u) / 0.085) ** 2;
+      }
+      return x;
+    });
+  },
+};
+
+export const NAMES = [...Object.keys(EFFECTS), ...Object.keys(LOOPS)];
+export const make = (name) => (EFFECTS[name] ?? LOOPS[name])();
