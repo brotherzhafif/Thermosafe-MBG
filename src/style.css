@@ -825,3 +825,46 @@ mark {
   margin-top: 6px;
   max-width: 32ch;
 }
+
+footer {
+  background: var(--white);
+  padding: 56px 0;
+  font-size: 16px;
+}
+footer .wrap {
+  display: grid;
+  gap: 24px;
+}
+footer img {
+  width: 230px;
+  height: auto;
+}
+details {
+  max-width: 74ch;
+}
+summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  cursor: pointer;
+  width: fit-content;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+summary:hover {
+  color: var(--rust);
+}
+details li {
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+}
+details a {
+  display: inline-block;
+  padding: 11px 0;
+  margin: -11px 0;
+  font-weight: 600;
+  color: var(--rust);
+  min-width: 44px;
+}
