@@ -87,3 +87,153 @@ button {
   width: min(1328px, 100% - 2 * var(--gap));
   margin-inline: auto;
 }
+
+/* Panggung */
+.stage {
+  position: relative;
+  display: flow-root;
+  min-height: 100svh;
+  background: var(--night);
+}
+.view {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  overflow: hidden;
+}
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transition: opacity 0.7s;
+}
+[data-mode='load'] #scene {
+  opacity: 0;
+  transition: none;
+}
+[data-mode='load'] .stage,
+[data-mode='intro'] .stage {
+  height: 100svh;
+  min-height: 0;
+  overflow: hidden;
+}
+[data-mode='explore'] #scene {
+  cursor: grab;
+}
+[data-mode='explore'] #scene:active {
+  cursor: grabbing;
+}
+[data-mode='explore'] .stage,
+[data-mode='flat'] .stage {
+  background: var(--cream);
+}
+
+.top {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 14px var(--gap);
+}
+.logo {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 14px;
+  border-radius: 6px;
+  background: var(--cream);
+}
+.logo img {
+  mix-blend-mode: multiply;
+  display: block;
+  height: 30px;
+  width: auto;
+}
+.top nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+.top nav a {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 6px;
+  background: var(--cream);
+}
+.top nav a:hover {
+  background: var(--peach);
+}
+.top nav a:active {
+  background: var(--orange);
+}
+#skip,
+#sound {
+  margin-left: auto;
+  border-radius: 6px;
+  background: var(--cream);
+  color: var(--ink);
+}
+#skip {
+  padding: 0 20px;
+}
+#sound {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px 0 10px;
+}
+#sound:not([hidden]) + #skip {
+  margin-left: 0;
+}
+#sound .waves,
+#sound .cross {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+#sound[data-on='true'] .cross,
+#sound:not([data-on='true']) .waves {
+  display: none;
+}
+#sound[data-ask='true'] {
+  background: var(--sun);
+}
+#skip:hover,
+#sound:hover {
+  background: var(--sun);
+}
+#sound[data-ask='true']:hover {
+  background: var(--orange);
+}
+#skip:active,
+#sound:active {
+  transform: translateY(1px);
+}
+.top nav,
+.panel,
+#spots {
+  transition: opacity 0.5s;
+}
+[data-mode='intro'] :is(.top nav, .panel, #spots),
+[data-mode='load'] :is(.top nav, .panel, #spots) {
+  visibility: hidden;
+  opacity: 0;
+  animation: none;
+}
+[data-mode='explore'] :is(#skip, #sound, .loading, #caption, .intro-track),
+[data-mode='flat']
+  :is(#skip, #sound, .loading, #caption, .intro-track, .view, .tools, .panel-try, .tabs, #parts, #detail) {
+  display: none;
+}
+[data-mode='load'] :is(#skip, #sound, .intro-track),
+[data-mode='intro'] .loading {
+  display: none;
+}
