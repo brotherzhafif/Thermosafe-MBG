@@ -42,3 +42,16 @@ Setelah animasi selesai, alatnya bisa kamu putar dan bongkar sendiri. Geser suhu
 </p>
 
 Suaranya kadang baru keluar setelah layar disentuh, karena browser memang menahannya dulu.
+
+## Menjalankan di laptop sendiri
+
+Butuh Node 22 atau lebih baru.
+
+```
+npm install
+npm run dev
+```
+
+Kalau mau dipasang di hosting, jalankan `npm run build` lalu unggah isi folder `dist/`. Hosting statis biasa sudah cukup, termasuk di subfolder.
+
+Lagi demo di stan dan tidak mau menunggu animasinya? Tambahkan `?langsung` di belakang alamatnya.
