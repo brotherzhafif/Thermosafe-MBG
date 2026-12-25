@@ -909,3 +909,26 @@ details a {
     grid-column: 2;
   }
 }
+/* HP posisi mendatar */
+@media (max-height: 500px) and (max-width: 1099px) {
+  .panel {
+    margin-top: 84svh;
+  }
+  #caption {
+    font-size: 24px;
+    bottom: 22px;
+    max-width: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
