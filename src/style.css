@@ -868,3 +868,44 @@ details a {
   color: var(--rust);
   min-width: 44px;
 }
+
+@media (min-width: 700px) and (max-width: 899px) {
+  .problem dl {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .problem dt {
+    font-size: 46px;
+  }
+}
+@media (min-width: 900px) {
+  .problem .lead {
+    grid-template-columns: 1.3fr 1fr;
+    align-items: end;
+  }
+  .problem dl {
+    grid-template-columns: 1fr 0.9fr 1.25fr;
+  }
+  .problem .n2 {
+    margin-top: 56px;
+  }
+  .problem .n3 {
+    margin-top: 14px;
+  }
+  .flow ol {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 26px;
+    padding: 38px 0 0;
+    border-left: 0;
+    border-top: 5px dashed var(--orange);
+  }
+  .lamps ul {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  footer .wrap {
+    grid-template-columns: 240px 1fr;
+    align-items: start;
+  }
+  footer details {
+    grid-column: 2;
+  }
+}
