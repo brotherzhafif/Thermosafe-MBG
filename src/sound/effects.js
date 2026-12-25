@@ -157,3 +157,231 @@ function bell() {
   const n = noise(71);
   return render(2.4, 0.8, (t) => m(t) * min(1, t / 0.001) + n() * hit(t, 0.0005, 0.004) * 0.7);
 }
+
+const EFFECTS = {
+  probeIn: () => whoosh(1.1, 0.8, 300, 1700, 700, 3, 0.62),
+  stab: () => {
+    const r = random(17);
+    const n = noise(18);
+    const grains = Array.from({ length: 46 }, () => [
+      0.42 * r() ** 1.3,
+      1800 + r() * 4200,
+      0.25 + r() * 0.75,
+    ]);
+    const low = filter(0.8);
+    return render(0.6, 0.85, (t) => {
+      let x = low(n(), 420).low * hit(t, 0.01, 0.07) * 1.5;
+      for (const [at, f, g] of grains)
+        if (t > at && t < at + 0.02) x += g * sin(TAU * f * (t - at)) * exp(-(t - at) * 420);
+      return x;
+    });
+  },
+  heat: () => {
+    const n = noise(5);
+    const f = filter(3);
+    return render(2, 0.7, (t) => {
+      const x = t / 2;
+      const base = 196 * 2 ** (x * 1.4);
+      const env = smooth(x / 0.35) * smooth((1 - x) / 0.45);
+      let s = 0;
+      for (const [k, w] of [
+        [1, 1],
+        [1.006, 0.8],
+        [1.5, 0.5],
+        [2.01, 0.4],
+        [3, 0.16],
+      ])
+        s += w * sin(TAU * (196 / ((1.4 * Math.LN2) / 2)) * k * (base / 196 - 1));
+      return env * (s * (0.8 + 0.2 * sin(TAU * 9 * t)) * 0.35 + f(n(), base * 7).band * 0.9);
+    });
+  },
+  tick: () => render(0.05, 0.6, (t) => buzzer(t, 1760) * hit(t, 0.001, 0.012)),
+  lock: () =>
+    render(0.42, 0.7, (t) =>
+      t < 0.1
+        ? buzzer(t, 2093) * smooth((0.1 - t) / 0.01)
+        : t > 0.15 && t < 0.34
+          ? buzzer(t, 2637) * smooth((0.34 - t) / 0.03) * smooth((t - 0.15) / 0.003)
+          : 0,
+    ),
+  probeOut: () => whoosh(1, 0.75, 500, 1900, 3200, 4, 0.5),
+  lid: () => {
+    const m = struck([
+      [540, 0.16, 0.6],
+      [1130, 0.13, 0.7],
+      [1710, 0.1, 0.6],
+      [2690, 0.08, 0.5],
+      [3820, 0.055, 0.42],
+      [5430, 0.03, 0.3],
+    ]);
+    const n = noise(23);
+    const low = filter(0.8);
+    const one = (t) => (t < 0 ? 0 : m(t) * min(1, t / 0.0008) + low(n(), 900).low * hit(t, 0.001, 0.02) * 2);
+    return render(0.7, 0.85, (t) => one(t) + 0.32 * one(t - 0.085) + 0.14 * one(t - 0.14));
+  },
+  wipe: () => whoosh(1.7, 0.85, 160, 1100, 2600, 6, 0.6),
+  ping: () =>
+    render(
+      0.9,
+      0.6,
+      (t) =>
+        (sin(TAU * 1175 * t) + 0.35 * sin(TAU * 1762 * t) + 0.12 * sin(TAU * 3525 * t) * exp(-t * 30)) *
+        hit(t, 0.004, 0.2),
+    ),
+  tray: () => {
+    const m = struck([
+      [410, 0.07, 0.5],
+      [890, 0.055, 0.5],
+      [1480, 0.04, 0.4],
+      [2350, 0.025, 0.3],
+    ]);
+    const n = noise(31);
+    const low = filter(0.8);
+    return render(
+      0.4,
+      0.9,
+      (t) =>
+        m(t) * min(1, t / 0.001) * 0.7 +
+        sin(TAU * 92 * t) * hit(t, 0.003, 0.06) * 1.3 +
+        low(n(), 700).low * hit(t, 0.001, 0.03) * 1.8,
+    );
+  },
+  slide: () => {
+    const n = noise(37);
+    const f = filter(1.4);
+    return render(1.5, 0.6, (t) => {
+      const x = t / 1.5;
+      return (
+        f(n(), lerp(700, 1900, x)).band *
+        smooth(x / 0.4) *
+        smooth((1 - x) / 0.12) *
+        (0.75 + 0.25 * sin(TAU * 34 * t * (0.6 + x)))
+      );
+    });
+  },
+  snap: () => {
+    const a = click(41, 1900, 0.018);
+    const b = click(43, 2600, 0.014);
+    return render(0.22, 0.85, (t, i) => (a[i] ?? 0) + (i >= 1700 ? (b[i - 1700] ?? 0) : 0));
+  },
+  foam: () => thud(47, 88, 0.075, 520),
+  chirp: () => render(0.2, 0.6, (t) => buzzer(t, 2349) * smooth(t / 0.002) * smooth((0.13 - t) / 0.02)),
+  brake: () => {
+    const n = noise(53);
+    const f = filter(9);
+    const g = filter(0.7);
+    let ph = 0;
+    return render(1.2, 0.5, (t) => {
+      const x = t / 1.2;
+      const hz = lerp(1750, 1380, x) + 14 * sin(TAU * 7 * t);
+      ph += hz / RATE;
+      const w = n();
+      return (
+        (0.35 * sin(TAU * ph) + f(w, hz).band * 1.4) * smooth(x / 0.5) * smooth((1 - x) / 0.2) * 0.6 +
+        g(w, 3800).high * hit(t - 0.98, 0.01, 0.06) * 0.7
+      );
+    });
+  },
+  doorOpen: () => {
+    const a = click(59, 820, 0.03);
+    const n = noise(60);
+    const f = filter(7);
+    return render(
+      0.75,
+      0.75,
+      (t, i) =>
+        (a[i] ?? 0) +
+        (i > 2300 ? (a[i - 2300] ?? 0) * 0.7 : 0) +
+        f(n(), 330 + 90 * sin(TAU * 1.6 * t)).band *
+          smooth((t - 0.12) / 0.15) *
+          smooth((0.7 - t) / 0.3) *
+          0.22,
+    );
+  },
+  doorShut: () => {
+    const n = noise(61);
+    const low = filter(0.9);
+    const m = struck([
+      [176, 0.09, 0.7],
+      [263, 0.07, 0.5],
+      [418, 0.05, 0.4],
+      [905, 0.03, 0.3],
+      [1720, 0.018, 0.25],
+    ]);
+    return render(
+      0.6,
+      0.95,
+      (t) =>
+        sin(TAU * 66 * (t + 0.01 * exp(-t * 50))) * hit(t, 0.003, 0.1) * 1.5 +
+        m(t) * min(1, t / 0.001) +
+        low(n(), 1200).low * hit(t, 0.001, 0.035) * 1.8,
+    );
+  },
+  bell,
+  step0: () => step(101, 2600, 0.7),
+  step1: () => step(107, 2900, 0.6),
+  step2: () => step(113, 2400, 0.8),
+  step3: () => step(127, 3100, 0.65),
+  drag: () => {
+    const n = noise(67);
+    const f = filter(1.3);
+    const low = filter(0.8);
+    return render(1.2, 0.65, (t) => {
+      const x = t / 1.2;
+      const w = n();
+      const grain = 0.62 + 0.38 * sin(TAU * (46 * t + 0.6 * sin(TAU * 3.1 * t)));
+      return (
+        (f(w, 620 + 380 * sin(Math.PI * x)).band * grain + low(w, 170).low * 0.8) *
+        smooth(x / 0.12) *
+        smooth((1 - x) / 0.35)
+      );
+    });
+  },
+  grip: () => thud(73, 118, 0.035, 900),
+  tap: () => click(79, 1350, 0.016),
+  safe: () =>
+    render(
+      1.5,
+      0.75,
+      (t) => pluck(t, 1046.5, 0.3) + pluck(t - 0.11, 1318.5, 0.32) + 1.1 * pluck(t - 0.22, 1568, 0.45),
+    ),
+  fall: () => {
+    const n = noise(83);
+    const f = filter(0.8);
+    let ph = 0;
+    return render(1.7, 0.85, (t) => {
+      const x = t / 1.7;
+      ph += lerp(150, 38, smooth(x)) / RATE;
+      return (
+        f(n(), lerp(2400, 140, smooth(x))).band * smooth(x / 0.25) * smooth((1 - x) / 0.5) * 1.3 +
+        sin(TAU * ph) * smooth(x / 0.3) * smooth((1 - x) / 0.4) * 0.5
+      );
+    });
+  },
+  finale: () =>
+    render(3.2, 0.8, (t) => {
+      let x = 0;
+      [
+        [0, 523.25],
+        [0.13, 659.25],
+        [0.26, 783.99],
+        [0.42, 1046.5],
+      ].forEach(([at, f]) => {
+        x += pluck(t - at, f, 0.75);
+      });
+      for (const f of [130.81, 196, 261.63])
+        x +=
+          0.2 *
+          (sin(TAU * f * t) + 0.7 * sin(TAU * f * 1.004 * t)) *
+          smooth(t / 0.5) *
+          exp(-max(0, t - 0.5) / 0.8);
+      return x;
+    }),
+  pop: () => {
+    let ph = 0;
+    return render(0.12, 0.5, (t) => {
+      ph += lerp(420, 760, smooth(t / 0.05)) / RATE;
+      return sin(TAU * ph) * hit(t, 0.003, 0.022);
+    });
+  },
+};
