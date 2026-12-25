@@ -773,3 +773,25 @@ mark {
   background: var(--night);
   color: var(--cream);
 }
+
+.flow {
+  background: var(--cream);
+}
+.flow ol {
+  margin-top: clamp(48px, 7vw, 96px);
+  display: grid;
+  gap: 34px;
+  padding-left: 34px;
+  border-left: 5px dashed var(--orange);
+}
+.flow li span {
+  font-weight: 700;
+  color: var(--rust);
+}
+.flow h3 {
+  font-size: clamp(28px, 2.6vw, 38px);
+  margin: 4px 0 8px;
+}
+.flow p {
+  max-width: 32ch;
+}
