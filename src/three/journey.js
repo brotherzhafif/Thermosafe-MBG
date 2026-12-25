@@ -409,3 +409,127 @@ function makeSchool() {
     },
   };
 }
+
+export function makeJourney(box) {
+  const root = new THREE.Group();
+  const { holder: van, body, wheels, door, steer } = makeVan();
+  van.position.y = GROUND;
+  const land = new THREE.Group();
+  const cargo = makeCargo(box);
+  root.add(land, van, cargo);
+
+  const plane = (w, d, y, z, mat) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2), mat);
+    m.position.set(0, GROUND + y, z);
+    land.add(m);
+    return m;
+  };
+  const grass = flat(0x0f766e);
+  const tar = flat(0x0b3b37);
+  const line = flat(0xfff3e4);
+  plane(1600, 1100, -0.12, 280, grass);
+  plane(1600, 46, -0.08, -3, tar);
+  plane(1600, 0.9, -0.05, 18.4, line);
+  const dash = new THREE.InstancedMesh(new THREE.PlaneGeometry(13, 1.1).rotateX(-Math.PI / 2), line, 40);
+  dash.frustumCulled = false;
+  const d = new THREE.Object3D();
+  for (let i = 0; i < 40; i++) {
+    d.position.set(i * 26 - 520, GROUND - 0.04, -4.5);
+    d.updateMatrix();
+    dash.setMatrixAt(i, d.matrix);
+  }
+  land.add(dash);
+
+  const hill = new THREE.Shape();
+  hill.moveTo(-420, -30);
+  hill.bezierCurveTo(-190, 0, -70, 60, -22, 128);
+  hill.quadraticCurveTo(-8, 134, 4, 126);
+  hill.quadraticCurveTo(14, 130, 22, 120);
+  hill.bezierCurveTo(80, 48, 210, 0, 420, -30);
+  const mountain = new THREE.Mesh(new THREE.ShapeGeometry(hill, 24), flat(0xf08a3c, { fog: false }));
+  mountain.position.set(40, GROUND, 520);
+  mountain.rotation.y = Math.PI;
+  const sun = new THREE.Mesh(
+    new THREE.CircleGeometry(46, 72).rotateY(Math.PI),
+    flat(0xfacc15, { fog: false }),
+  );
+  sun.position.set(-150, 0, 560);
+  land.add(mountain, sun);
+
+  const vc = () => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
+  const tree = mergeGeometries([
+    tint(new THREE.CylinderGeometry(0.7, 1, 9, 8).translate(0, 4.5, 0), 0x6b3b1c),
+    tint(new THREE.IcosahedronGeometry(6, 1).scale(1, 1.1, 1).translate(0, 14, 0), 0x1f8a55),
+    tint(new THREE.IcosahedronGeometry(4.2, 1).translate(4, 10.5, 1), 0x17754a),
+  ]);
+  const palm = mergeGeometries([
+    tint(new THREE.CylinderGeometry(0.5, 0.9, 26, 8).translate(0, 13, 0), 0x7a4a26),
+    ...Array.from({ length: 8 }, (_, i) =>
+      tint(
+        new THREE.ConeGeometry(1.5, 12, 4)
+          .scale(1, 1, 0.22)
+          .translate(0, 6, 0)
+          .rotateZ(-1.75 - (i % 2) * 0.3)
+          .translate(0, 26, 0)
+          .rotateY((i * Math.PI) / 4),
+        i % 2 ? 0x1f8a55 : 0x2aa066,
+      ),
+    ),
+  ]);
+  const house = mergeGeometries([
+    tint(new THREE.BoxGeometry(26, 15, 18).translate(0, 7.5, 0), 0xffe2bd),
+    tint(roof(31, 11, 26).translate(0, 15, 0), 0xb83d10),
+    tint(new THREE.BoxGeometry(5, 10, 0.6).translate(-5, 5, -9.1), 0x7a2f0e),
+    tint(new THREE.BoxGeometry(6, 5, 0.6).translate(5, 9, -9.1), 0x17403c),
+  ]);
+  const next = random(5);
+  const rnd = (a, b) => a + (b - a) * next();
+  const spread = (n, loop, z0, z1, s0, s1) =>
+    Array.from({ length: n }, (_, i) => ({
+      x: ((i + rnd(0.1, 0.9)) / n) * loop,
+      z: rnd(z0, z1),
+      s: rnd(s0, s1),
+      r: rnd(-0.3, 0.3),
+    }));
+  const movers = [
+    scatter(land, tree, vc(), spread(26, 620, 46, 150, 0.9, 1.6), 620),
+    scatter(land, palm, vc(), spread(9, 560, 32, 70, 0.8, 1.2), 560),
+    scatter(land, house, vc(), spread(7, 700, 70, 140, 1.1, 1.5), 700),
+  ];
+  const school = makeSchool();
+  school.group.position.set(0, GROUND, 58);
+  school.group.rotation.y = -0.06;
+  land.add(school.group);
+
+  let rolling = 0;
+  return {
+    root,
+    van,
+    land,
+    school: school.group,
+    /** Pintu sopir, 0 tertutup sampai 1 terbuka. */
+    door(k) {
+      door.rotation.y = -k * 1.15;
+    },
+    jolt: () => body.position.y * VAN,
+    roll: () => rolling,
+    /** Titik di tepi pintu, tempat tangan mendorong. */
+    edge: (dst) => door.localToWorld(dst.set(25.5 - HINGE, 11.7, -0.5)),
+    /** dist: jarak tempuh, stop: jarak saat mobil berhenti di depan sekolah */
+    update(dist, stop, t, rise, moving) {
+      dash.position.x = dist % 26;
+      movers.forEach((f) => f(dist));
+      school.group.position.x = dist - stop + 28;
+      school.group.visible = Math.abs(school.group.position.x) < 330;
+      school.wave(t);
+      rolling = moving;
+      wheels.forEach((w) => {
+        w.rotation.z = -dist / (TYRE * VAN);
+      });
+      body.position.y = moving * 0.07 * Math.sin(t * 21) * Math.sin(t * 5.3);
+      cargo.position.set(van.position.x, van.position.y - GROUND + body.position.y * VAN, 0);
+      steer.rotation.x = moving * 0.12 * Math.sin(t * 1.9);
+      sun.position.y = GROUND - 30 + rise * 150;
+    },
+  };
+}
