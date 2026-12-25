@@ -716,3 +716,60 @@ input[type='range']:active::-webkit-slider-thumb {
     gap: 4px;
   }
 }
+
+/* Isi halaman */
+.band {
+  position: relative;
+  padding: clamp(72px, 10vw, 140px) 0;
+  scroll-margin-top: -30px;
+}
+.band h2 {
+  font-size: clamp(38px, 6vw, 84px);
+  transform: rotate(-2.5deg);
+  transform-origin: 0 100%;
+}
+.problem {
+  background: var(--orange);
+  clip-path: polygon(0 0, 100% clamp(24px, 4vw, 64px), 100% 100%, 0 calc(100% - clamp(24px, 4vw, 64px)));
+}
+.problem .lead {
+  display: grid;
+  gap: 24px;
+}
+.problem .lead p {
+  max-width: 36ch;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.4;
+}
+mark {
+  background: var(--sun);
+  color: inherit;
+  padding: 0 0.25em;
+  font-weight: 700;
+}
+.problem dl {
+  margin-top: clamp(48px, 7vw, 96px);
+  display: grid;
+  gap: 40px var(--gap);
+}
+.problem dt {
+  display: inline-block;
+  padding: 0.1em 0.24em 0.18em;
+  font-size: clamp(52px, 6.4vw, 96px);
+  white-space: nowrap;
+  background: var(--sun);
+  rotate: -2deg;
+}
+.problem dd {
+  margin-top: 14px;
+  max-width: 30ch;
+  font-size: 18px;
+}
+.problem .n2 dt {
+  rotate: 1.5deg;
+  background: var(--cream);
+}
+.problem .n3 dt {
+  background: var(--night);
+  color: var(--cream);
+}
