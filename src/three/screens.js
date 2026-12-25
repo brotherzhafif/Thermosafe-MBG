@@ -67,3 +67,30 @@ export const probeScreen = () =>
     if (temp >= COOK_C) text(g, 'Batas 09:12', 256, 520, 42, ink, 'center');
     text(g, '1:LULUS  2:GAGAL  3:MENU', 256, 602, 33, '#8ca0b3', 'center');
   });
+
+/** Layar 2,8 inci, 320 x 240 piksel, skala 3. */
+export const boxScreen = () =>
+  canvasScreen(960, 720, (g, { temp, minutes }) => {
+    const st = boxStatus(temp, minutes);
+    const c = LAMP[st.lamp];
+    g.fillStyle = '#05100f';
+    g.fillRect(0, 0, 960, 720);
+    g.fillStyle = c;
+    g.fillRect(0, 0, 960, 160);
+    const ink = st.lamp === 'Y' ? '#10201e' : '#fff';
+    text(g, st.code, 46, 82, 112, ink, 'left', 800);
+    text(g, 'Batch 12', 914, 82, 60, ink, 'right');
+    text(g, `${celsius(temp)}°C`, 480, 348, 270, '#fff', 'center', 800);
+    g.fillStyle = '#1d3b38';
+    g.fillRect(46, 536, 868, 28);
+    g.fillStyle = c;
+    g.fillRect(46, 536, 868 * Math.min(1, minutes / LIMIT_MIN), 28);
+    text(
+      g,
+      minutes >= LIMIT_MIN ? 'Lewat 4 jam' : `Sisa ${duration(LIMIT_MIN - minutes)}`,
+      46,
+      640,
+      76,
+      '#fff',
+    );
+  });
