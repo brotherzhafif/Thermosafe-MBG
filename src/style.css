@@ -795,3 +795,33 @@ mark {
 .flow p {
   max-width: 32ch;
 }
+
+.lamps {
+  background: var(--night);
+  color: var(--cream);
+  clip-path: polygon(0 clamp(24px, 4vw, 64px), 100% 0, 100% 100%, 0 100%);
+  padding-top: clamp(100px, 13vw, 190px);
+}
+.lamps ul {
+  margin-top: clamp(40px, 6vw, 84px);
+  display: grid;
+  gap: 34px var(--gap);
+}
+.lamps li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  column-gap: 20px;
+  align-items: center;
+}
+.lamps li i {
+  grid-row: 1 / 3;
+}
+.lamps h3 {
+  font-size: 30px;
+  align-self: end;
+}
+.lamps li p {
+  align-self: start;
+  margin-top: 6px;
+  max-width: 32ch;
+}
