@@ -4,9 +4,9 @@ Di dapur yang kami wawancarai, makan siang MBG mulai dimasak jam 3-4 pagi dan mo
 
 Makanya kami bikin dua alat. Satu ditusukkan ke makanan sebelum dikemas, satu lagi ikut di dalam box sampai sekolah. Repo ini berisi website untuk mengenalkan keduanya.
 
-[![Cuplikan animasi: makanan ditusuk termometer, enam ompreng masuk box, lalu box diterima guru](docs/preview.webp)](docs/thermosafe.mp4)
+[![Cuplikan animasi: makanan ditusuk termometer, enam ompreng masuk box, lalu box diterima guru](docs/preview.webp)](https://thermosafe-mbg.vercel.app/thermosafe.mp4)
 
-Klik gambarnya untuk menonton [video lengkap](docs/thermosafe.mp4), 45 detik dan ada suaranya.
+Klik gambarnya untuk menonton [video lengkap](https://thermosafe-mbg.vercel.app/thermosafe.mp4), 45 detik dan ada suaranya.
 
 ## Alatnya
 
