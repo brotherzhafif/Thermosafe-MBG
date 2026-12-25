@@ -31,3 +31,14 @@ Sampai di sekolah, guru tinggal lihat lampunya:
 | Merah | Jangan dibagikan | Di bawah 55 °C, atau sudah 4 jam |
 
 ![Guru menunjuk lampu hijau di box yang baru diterima](docs/lampu.jpg)
+
+## Websitenya
+
+Setelah animasi selesai, alatnya bisa kamu putar dan bongkar sendiri. Geser suhu atau waktunya, nanti layar dan lampu di model 3D ikut berubah. Di HP juga bisa.
+
+<p>
+  <img src="docs/bongkar.jpg" height="380" alt="Box dalam keadaan terbongkar, tiap bagian diberi nomor">
+  <img src="docs/hp.jpg" height="380" alt="Halaman yang sama di layar HP">
+</p>
+
+Suaranya kadang baru keluar setelah layar disentuh, karena browser memang menahannya dulu.
