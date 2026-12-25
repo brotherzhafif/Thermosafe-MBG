@@ -325,3 +325,87 @@ function makeVan() {
   holder.scale.setScalar(VAN);
   return { holder, body: van, wheels, door, steer };
 }
+
+/** Benda di pinggir jalan yang berulang setiap `loop` satuan. */
+function scatter(parent, geo, mats, list, loop) {
+  const m = new THREE.InstancedMesh(geo, mats, list.length * 2);
+  const d = new THREE.Object3D();
+  m.frustumCulled = false;
+  m.castShadow = true;
+  parent.add(m);
+  list.forEach((o, i) => {
+    for (const k of [0, 1]) {
+      d.position.set(o.x - loop * (k + 1), GROUND, o.z);
+      d.scale.setScalar(o.s);
+      d.rotation.y = o.r ?? 0;
+      d.updateMatrix();
+      m.setMatrixAt(i * 2 + k, d.matrix);
+    }
+  });
+  const EDGE = 130;
+  return (dist) => {
+    m.position.x = THREE.MathUtils.euclideanModulo(dist - EDGE, loop) + EDGE;
+  };
+}
+const tint = (g, hex) => {
+  const c = new THREE.Color(hex);
+  const n = g.attributes.position.count;
+  const a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) c.toArray(a, i * 3);
+  g.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  g.deleteAttribute('uv');
+  const f = g.index ? g.toNonIndexed() : g;
+  f.computeVertexNormals();
+  return f;
+};
+const roof = (w, h, d) =>
+  new THREE.CylinderGeometry(1, 1, 1, 3, 1)
+    .rotateZ(Math.PI / 2)
+    .rotateX(-Math.PI / 2)
+    .translate(0, 0.5, 0)
+    .scale(w, h / 1.5, d / 1.732);
+
+function makeSchool() {
+  const g = new THREE.Group();
+  const box = (w, h, d, x, y, z, c) => tint(new THREE.BoxGeometry(w, h, d).translate(x, y, z), c);
+  const list = [
+    box(96, 24, 26, 0, 12, 0, 0xfff3e4),
+    box(96, 5, 26.4, 0, 2.5, 0, 0x0f766e),
+    tint(roof(106, 17, 38).translate(0, 24, 0), 0xc2410c),
+  ];
+  for (let i = 0; i < 5; i++) {
+    const x = -38 + i * 19;
+    list.push(
+      box(6, 15, 0.6, x - 4, 7.5, -13.1, 0x8a3d12),
+      box(7.5, 7, 0.6, x + 5, 14, -13.1, 0x17403c),
+      box(0.6, 7, 0.9, x + 5, 14, -13.1, 0xfff3e4),
+      box(1.4, 24, 1.4, x + 9.6, 12, -17, 0xf97316),
+    );
+  }
+  list.push(box(0.7, 44, 0.7, 60, 22, -14, 0xe7e2d8));
+  const body = new THREE.Mesh(
+    mergeGeometries(list),
+    new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.85 }),
+  );
+  body.castShadow = true;
+  g.add(body);
+  const flag = new THREE.PlaneGeometry(12, 8, 14, 4).translate(6, 0, 0);
+  const c = [];
+  const p = flag.attributes.position;
+  for (let i = 0; i < p.count; i++)
+    c.push(...(p.getY(i) > 0.01 ? [0.78, 0.02, 0.03] : p.getY(i) < -0.01 ? [1, 1, 1] : [0.78, 0.02, 0.03]));
+  flag.setAttribute('color', new THREE.Float32BufferAttribute(c, 3));
+  const cloth = new THREE.Mesh(
+    flag,
+    new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.8 }),
+  );
+  cloth.position.set(60.4, 39.5, -14);
+  g.add(cloth);
+  return {
+    group: g,
+    wave(t) {
+      for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 0.75 - t * 7) * 0.09 * p.getX(i));
+      p.needsUpdate = true;
+    },
+  };
+}
