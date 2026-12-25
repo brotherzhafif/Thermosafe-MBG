@@ -237,3 +237,67 @@ button {
 [data-mode='intro'] .loading {
   display: none;
 }
+
+.track {
+  height: 4px;
+  background: #fff3e440;
+  overflow: hidden;
+}
+.track i {
+  display: block;
+  height: 100%;
+  background: var(--sun);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.loading {
+  position: absolute;
+  inset: auto var(--gap) 12vh;
+  color: var(--cream);
+  max-width: 320px;
+}
+.loading p {
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+.intro-track {
+  position: absolute;
+  inset: auto 0 0;
+}
+
+#caption {
+  position: absolute;
+  z-index: 4;
+  left: var(--gap);
+  right: calc(var(--gap) + 8px);
+  bottom: clamp(48px, 9vh, 104px);
+  max-width: 15em;
+  font-size: clamp(32px, 4.6vw, 68px);
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  transform: rotate(-3deg);
+  transform-origin: 0 100%;
+  pointer-events: none;
+}
+#caption span {
+  display: inline-block;
+  white-space: pre;
+  padding: 0.07em 0 0.13em 0.2em;
+  margin: 0 -1px -2px 0;
+  background: var(--sun);
+  opacity: 0;
+  transform: translateY(0.5em);
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+#caption.in span {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.45s var(--ease) calc(var(--i) * 55ms),
+    transform 0.6s var(--ease) calc(var(--i) * 55ms);
+}
