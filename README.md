@@ -7,3 +7,27 @@ Makanya kami bikin dua alat. Satu ditusukkan ke makanan sebelum dikemas, satu la
 [![Cuplikan animasi: makanan ditusuk termometer, enam ompreng masuk box, lalu box diterima guru](docs/preview.webp)](docs/thermosafe.mp4)
 
 Klik gambarnya untuk menonton [video lengkap](docs/thermosafe.mp4), 45 detik dan ada suaranya.
+
+## Alatnya
+
+### Termometer tusuk, dipakai di dapur
+
+![Termometer tusuk menancap di nasi, layarnya menunjukkan suhu](docs/tusuk.jpg)
+
+Tusuk ke tengah makanan, tunggu angkanya diam. Kalau belum 75 °C, masak lagi. Sensornya ada di ujung besi, jadi yang terbaca suhu bagian dalam. Alat ini juga menghitung jam batas makannya, dan hitungan itu tetap benar walau alatnya sempat mati.
+
+### Box pemantau, ikut di mobil
+
+![Enam ompreng masuk ke box pemantau](docs/box.jpg)
+
+Muat enam ompreng. Empat sensor di lantai box membaca suhu dari bawah, jadi omprengnya tidak perlu dibuka atau dilubangi. Yang dipakai selalu angka paling dingin, dicatat tiap menit, dan tidak butuh internet.
+
+Sampai di sekolah, guru tinggal lihat lampunya:
+
+| Lampu | Artinya | Kapan menyala |
+|---|---|---|
+| Hijau | Bagikan | 60 °C ke atas dan belum 3,5 jam sejak matang |
+| Kuning | Bagikan duluan | 55 sampai 60 °C, atau sudah lewat 3,5 jam |
+| Merah | Jangan dibagikan | Di bawah 55 °C, atau sudah 4 jam |
+
+![Guru menunjuk lampu hijau di box yang baru diterima](docs/lampu.jpg)
