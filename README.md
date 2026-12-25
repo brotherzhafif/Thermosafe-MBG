@@ -55,3 +55,23 @@ npm run dev
 Kalau mau dipasang di hosting, jalankan `npm run build` lalu unggah isi folder `dist/`. Hosting statis biasa sudah cukup, termasuk di subfolder.
 
 Lagi demo di stan dan tidak mau menunggu animasinya? Tambahkan `?langsung` di belakang alamatnya.
+
+## Mau ubah sesuatu?
+
+| Yang diubah | Tempatnya |
+|---|---|
+| Teks halaman | `index.html` |
+| Penjelasan tiap bagian alat | `src/parts.js` |
+| Batas suhu dan waktu | `src/status.js` |
+| Urutan animasi dan teksnya | `src/three/intro.js` |
+| Adegan serah terima di sekolah | `src/three/handover.js` |
+| Mobil, jalan, dan sekolah | `src/three/journey.js` |
+| Bunyi dan jadwalnya | `src/sound/` |
+| Panel, tombol, dan nomor bagian | `src/ui/` |
+| Model 3D | `public/models/` |
+
+Batas suhu dan waktu harus sama dengan yang ada di firmware. Kalau salah satunya diganti, ganti juga yang lain, lalu jalankan `npm test`.
+
+## Tim
+
+Amalya, Febbi, Akbar, Andrian, Raja, dan Reynaldi. Universitas Ahmad Dahlan bersama SPPG Gunungpring.
