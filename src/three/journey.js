@@ -152,3 +152,176 @@ const doorPath = (path, o = 0) => {
   path.lineTo(24.9 + o, 3.7 + o);
   return path;
 };
+
+/** Gabungkan mesh anak per material supaya draw call sedikit. */
+function fuse(group) {
+  const bins = new Map();
+  for (const m of group.children.filter((o) => o.isMesh)) {
+    m.updateMatrix();
+    const g = (m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone()).applyMatrix4(m.matrix);
+    g.deleteAttribute('uv');
+    if (m.visible) bins.set(m.material, [...(bins.get(m.material) ?? []), g]);
+    group.remove(m);
+  }
+  for (const [mat, geos] of bins) {
+    const m = new THREE.Mesh(mergeGeometries(geos), mat);
+    m.castShadow = m.receiveShadow = true;
+    group.add(m);
+  }
+}
+
+function makeVan() {
+  const van = new THREE.Group();
+  const white = paint(0xf6f1e8, 0.32);
+  const inner = paint(0xcfcac0, 0.7);
+  const orange = paint(0xf26a12, 0.36);
+  const dark = paint(0x1c2624, 0.55);
+  const glass = paint(0x17302e, 0.08, 0.2);
+  const add = (geo, mat, x = 0, y = 0, z = 0, parent = van) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  };
+  const FLOOR = 2.6;
+  for (const near of [true, false]) {
+    const s = new THREE.Shape();
+    sidePath(s, FLOOR);
+    s.holes.push(near ? doorPath(new THREE.Path()) : windowPath());
+    if (near) s.holes.push(rounded(new THREE.Path(), 2.4, 6.8, 22.6, 18.6, 1.4));
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: 0.35,
+      bevelEnabled: true,
+      bevelSize: 0.12,
+      bevelThickness: 0.12,
+      bevelSegments: 2,
+      curveSegments: 18,
+    });
+    add(g, white, 0, 0, near ? -HALF : HALF - 0.35);
+  }
+  const outline = new THREE.Shape();
+  sidePath(outline, FLOOR);
+  const pts = outline
+    .getPoints(14)
+    .filter((p) => p.y > 5.5 && !(p.x < 0.3 && p.y < 20) && !(p.x < 43 && p.y < 9));
+  pts.sort((a, b) => a.x - b.x || b.y - a.y);
+  const skin = (from, to, mat, grow = 0) => {
+    const run = pts.filter((p) => p.x >= from && p.x <= to);
+    const pos = [];
+    const idx = [];
+    run.forEach((p, i) => {
+      pos.push(p.x, p.y + grow, -HALF + 0.2, p.x, p.y + grow, HALF - 0.2);
+      if (i) {
+        const k = i * 2;
+        idx.push(k - 2, k - 1, k, k, k - 1, k + 1);
+      }
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setIndex(idx);
+    g.computeVertexNormals();
+    const m = mat.clone();
+    m.side = THREE.DoubleSide;
+    return add(g, m);
+  };
+  skin(0, LEN, white);
+  add(new THREE.PlaneGeometry(9, HALF * 2 - 2.4).rotateX(-Math.PI / 2), glass, 33.98, 15.93, 0).rotation.z =
+    -Math.atan2(7.5, 6.6);
+  add(new THREE.BoxGeometry(0.5, 6.6, HALF * 2 - 0.6), white, LEN - 0.45, 6, 0);
+  add(new THREE.BoxGeometry(24.5, 0.5, HALF * 2 - 0.5), dark, 12.4, 5.55, 0);
+  add(new THREE.BoxGeometry(0.4, 14.4, HALF * 2 - 0.6), inner, 24.2, 13, 0);
+  for (const z of [-HALF - 0.16, HALF + 0.16]) {
+    add(new THREE.BoxGeometry(LEN - 1.4, 0.9, 0.08), orange, LEN / 2, 5.5, z).visible = z > 0;
+  }
+  add(new THREE.BoxGeometry(1.6, 0.8, 0.12), orange, 23.9, 10.6, -HALF - 0.14);
+  add(new THREE.BoxGeometry(6.9, 0.8, 0.12), orange, 39.1, 10.6, -HALF - 0.14);
+  add(new RoundedBoxGeometry(1.2, 1.6, HALF * 2 + 0.4, 3, 0.4), dark, LEN - 0.1, 3.5, 0);
+  add(new RoundedBoxGeometry(0.9, 1.4, HALF * 2 + 0.2, 3, 0.3), dark, 0, 3.3, 0);
+  const lampMat = new THREE.MeshStandardMaterial({
+    color: 0xfff6da,
+    emissive: 0xffe2a0,
+    emissiveIntensity: 0.9,
+  });
+  for (const z of [-6.6, 6.6]) add(new RoundedBoxGeometry(0.8, 1.7, 2.6, 3, 0.3), lampMat, LEN - 0.35, 8, z);
+  const door = new THREE.Group();
+  door.position.set(HINGE, 0, -HALF);
+  van.add(door);
+  const leaf = doorPath(new THREE.Shape(), 0.14);
+  leaf.holes.push(windowPath());
+  add(
+    new THREE.ExtrudeGeometry(leaf, {
+      depth: 0.4,
+      bevelEnabled: true,
+      bevelSize: 0.1,
+      bevelThickness: 0.1,
+      bevelSegments: 2,
+      curveSegments: 18,
+    }),
+    white,
+    -HINGE,
+    0,
+    0,
+    door,
+  );
+  add(new THREE.BoxGeometry(10.2, 0.8, 0.12), orange, 30.2 - HINGE, 10.6, -0.14, door);
+  add(new RoundedBoxGeometry(7.6, 4.4, 0.5, 3, 0.2), dark, 29.6 - HINGE, 9.4, 0.62, door);
+  add(new RoundedBoxGeometry(1.7, 0.42, 0.4, 3, 0.18), dark, 26.7 - HINGE, 11.7, -0.24, door);
+  add(new RoundedBoxGeometry(1.1, 1.8, 0.9, 3, 0.3), dark, 35 - HINGE, 13.6, -0.8, door);
+  const seatMat = paint(0x2c5551, 0.8);
+  add(new THREE.BoxGeometry(7.4, 0.5, HALF * 2 - 1), dark, 28.1, 3.9, 0);
+  add(new RoundedBoxGeometry(5.2, 1.9, 5.4, 4, 0.7), seatMat, 28.4, 6.3, -4.2);
+  add(new RoundedBoxGeometry(1.5, 8.4, 5.2, 4, 0.7), seatMat, 25.6, 10.4, -4.2).rotation.z = 0.1;
+  add(new THREE.BoxGeometry(3.6, 2.4, 4.8), dark, 28, 4.9, -4.2);
+  add(new RoundedBoxGeometry(3.6, 3, HALF * 2 - 1.4, 4, 0.8), dark, 35.4, 10.4, 0);
+  const steer = new THREE.Group();
+  steer.position.set(WHEEL.u, WHEEL.y, -4.2);
+  steer.rotation.z = 0.5;
+  van.add(steer);
+  add(new THREE.TorusGeometry(1.75, 0.2, 14, 44).rotateY(Math.PI / 2), dark, 0, 0, 0, steer);
+  add(new RoundedBoxGeometry(0.3, 0.5, 3.4, 3, 0.14), dark, 0, 0, 0, steer);
+  add(
+    new THREE.CylinderGeometry(0.3, 0.3, 2.6, 14).rotateZ(Math.PI / 2).translate(1.2, 0, 0),
+    dark,
+    0,
+    0,
+    0,
+    steer,
+  );
+  const tyre = paint(0x181b1a, 0.85);
+  const rim = paint(0xd9d6cf, 0.35, 0.6);
+  const liner = paint(0x101514, 0.95);
+  liner.side = THREE.DoubleSide;
+  const wheels = [];
+  for (const u of WHEELS) {
+    for (const z of [-HALF + 1.2, HALF - 1.2]) {
+      const w = new THREE.Group();
+      w.position.set(u, TYRE, z);
+      add(new THREE.CylinderGeometry(TYRE, TYRE, 2.1, 48).rotateX(Math.PI / 2), tyre, 0, 0, 0, w);
+      add(new THREE.CylinderGeometry(1.75, 1.75, 2.2, 32).rotateX(Math.PI / 2), rim, 0, 0, 0, w);
+      for (let i = 0; i < 5; i++)
+        add(
+          new THREE.BoxGeometry(0.46, 1.2, 2.3).translate(0, 0.97, 0).rotateZ((i * Math.PI * 2) / 5),
+          dark,
+          0,
+          0,
+          0,
+          w,
+        );
+      van.add(w);
+      wheels.push(w);
+      const well = new THREE.CylinderGeometry(ARCH + 0.02, ARCH + 0.02, 2.5, 36, 1, true, 0, Math.PI)
+        .rotateX(Math.PI / 2)
+        .rotateZ(Math.PI / 2);
+      add(well, liner, u, TYRE, z * 0.99);
+      add(new THREE.CircleGeometry(ARCH + 0.02, 36, 0, Math.PI), liner, u, TYRE, Math.sign(z) * (HALF - 2.5));
+    }
+  }
+  [van, door, steer, ...wheels].forEach(fuse);
+  const holder = new THREE.Group();
+  holder.add(van);
+  van.scale.x = -1;
+  van.position.x = 5.8;
+  holder.scale.setScalar(VAN);
+  return { holder, body: van, wheels, door, steer };
+}
