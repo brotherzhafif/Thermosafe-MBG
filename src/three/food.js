@@ -304,3 +304,30 @@ export function makeTray() {
   addCucumber();
   return root;
 }
+
+export function makeSteam() {
+  const mat = new THREE.ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    uniforms: { uTime: { value: 0 }, uAmount: { value: 0 } },
+    vertexShader:
+      'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `
+      varying vec2 vUv; uniform float uTime, uAmount;
+      float hash(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+      float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+      float fbm(vec2 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; } return s; }
+      void main(){
+        vec2 p = vec2(vUv.x * 3.2, vUv.y * 2.0 - uTime * 0.32);
+        float w = fbm(p + 1.8 * fbm(p * 0.9 + vec2(uTime * 0.05, -uTime * 0.12)));
+        float x = abs(vUv.x - 0.5 + 0.1 * sin(vUv.y * 5.0 + uTime * 0.5) * vUv.y) * 2.0;
+        float a = smoothstep(0.44, 0.86, w) * smoothstep(1.0, 0.15, x) * smoothstep(0.0, 0.16, vUv.y) * smoothstep(1.0, 0.3, vUv.y);
+        gl_FragColor = vec4(1.0, 0.97, 0.92, a * uAmount * 0.55);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 3.2).translate(0, 1.6, 0), mat);
+  m.renderOrder = 5;
+  return m;
+}
