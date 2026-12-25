@@ -301,3 +301,46 @@ button {
     opacity 0.45s var(--ease) calc(var(--i) * 55ms),
     transform 0.6s var(--ease) calc(var(--i) * 55ms);
 }
+
+/* Titik bagian */
+#spots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  pointer-events: auto;
+  will-change: transform;
+}
+.pin span {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  font: 800 14px/1 var(--font);
+  transition:
+    scale 0.2s,
+    background 0.2s;
+}
+.pin:hover span {
+  scale: 1.15;
+  background: var(--sun);
+}
+.pin:active span {
+  scale: 0.95;
+}
+.pin[aria-pressed='true'] span {
+  background: var(--orange);
+  scale: 1.2;
+}
