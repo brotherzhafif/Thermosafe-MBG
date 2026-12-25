@@ -1,1 +1,139 @@
-Thermosafe MBG
+<!doctype html>
+<html lang="id" data-mode="load">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ThermoSafe MBG: tusuk di dapur, pantau di jalan</title>
+  <meta name="description" content="Dua alat untuk menjaga suhu dan waktu makan siang MBG, dari dapur sampai sekolah. Lihat animasinya dan bongkar alatnya langsung di layar.">
+  <meta name="theme-color" content="#0b3b37">
+  <link rel="icon" type="image/png" href="./icon.png">
+</head>
+<body>
+  <main>
+    <section id="alat" class="stage" aria-label="Dua alat ThermoSafe">
+      <div class="view"><canvas id="scene" aria-hidden="true"></canvas><div id="spots"></div></div>
+
+      <header class="top">
+        <a class="logo" href="#alat"><img src="./logo.webp" width="640" height="142" alt="ThermoSafe MBG"></a>
+        <nav aria-label="Bagian halaman">
+          <a href="#masalah">Masalah</a>
+          <a href="#alur">Alur</a>
+          <a href="#lampu">Lampu</a>
+        </nav>
+        <button id="sound" type="button" hidden>
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M4 9h4l5-4.5v15L8 15H4z" fill="currentColor"/>
+            <path class="waves" d="M16.2 8.8a4.5 4.5 0 0 1 0 6.4M18.8 6a8.4 8.4 0 0 1 0 12"/>
+            <path class="cross" d="m16.4 9.4 5.2 5.2m0-5.2-5.2 5.2"/>
+          </svg>
+          <span></span>
+        </button>
+        <button id="skip" type="button">Lewati</button>
+      </header>
+
+      <div class="loading" role="status"><p>Menyiapkan alat</p><div class="track"><i id="load-bar"></i></div></div>
+      <p id="caption" aria-live="polite"></p>
+      <div class="track intro-track" aria-hidden="true"><i id="intro-bar"></i></div>
+
+      <div id="panel" class="panel">
+        <div class="panel-main">
+          <h1>Tusuk di dapur, pantau di jalan.</h1>
+          <p id="flat-note" class="flat-note"></p>
+          <div class="tabs" role="tablist" aria-label="Pilih alat">
+            <button id="tab-probe" role="tab" type="button" data-tool="probe" aria-controls="detail" aria-selected="false" tabindex="-1"><b>1</b>Termometer tusuk</button>
+            <button id="tab-box" role="tab" type="button" data-tool="box" aria-controls="detail" aria-selected="true"><b>2</b>Box pemantau</button>
+          </div>
+          <div id="detail" role="tabpanel" aria-live="polite"><h3></h3><p></p></div>
+          <ol id="parts" aria-label="Bagian alat"></ol>
+        </div>
+
+        <div class="panel-try">
+          <h2>Coba ubah suhunya</h2>
+          <div class="field">
+            <label for="temp"><span id="temp-label">Suhu terdingin</span><output id="temp-out" for="temp"></output></label>
+            <input id="temp" type="range" min="45" max="80" step="0.5" value="68.5">
+          </div>
+          <div class="field" id="minutes-row">
+            <label for="minutes"><span>Sejak matang</span><output id="minutes-out" for="minutes"></output></label>
+            <input id="minutes" type="range" min="0" max="270" step="5" value="75">
+          </div>
+          <div id="verdict" class="verdict" aria-live="polite">
+            <i></i>
+            <div><strong id="verdict-title"></strong><span id="verdict-why"></span></div>
+          </div>
+          <p class="hint">Layar dan lampu di model ikut berubah.</p>
+        </div>
+
+        <div class="tools">
+          <div class="field apart">
+            <label for="apart"><span>Bongkar</span><output id="apart-out" for="apart"></output></label>
+            <input id="apart" type="range" min="0" max="100" value="0">
+          </div>
+          <button id="lid" type="button" aria-pressed="false">Buka box</button>
+          <button id="zoom-in" class="sq" type="button" aria-label="Perbesar">+</button>
+          <button id="zoom-out" class="sq" type="button" aria-label="Perkecil">-</button>
+          <button id="reset" type="button">Reset</button>
+          <button id="replay" type="button">Ulang animasi</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="masalah" class="band problem">
+      <div class="wrap">
+        <div class="lead">
+          <h2>Masalahnya</h2>
+          <p>BGN memberi batas <mark>4&nbsp;jam</mark> sejak makanan matang. Di dapur yang kami wawancarai, suhu selama di jalan belum dicatat terus-menerus.</p>
+        </div>
+        <dl>
+          <div class="n1"><dt>Jam 3-4</dt><dd>pagi, dapur mulai memasak. Mobil pertama baru berangkat jam 7.</dd></div>
+          <div class="n2"><dt>16&nbsp;jam</dt><dd>dari mulai masak sampai diserahkan ke sekolah di Jayapura.</dd></div>
+          <div class="n3"><dt>50.059</dt><dd>orang terdampak keracunan MBG sejak 2025, dari semua penyebab. Data Kemenkes.</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="alur" class="band flow">
+      <div class="wrap">
+        <h2>Dari panci sampai meja sekolah</h2>
+        <ol>
+          <li><span>Jam 3-4 pagi</span><h3>Masak</h3><p>Dapur mulai bekerja sebelum subuh.</p></li>
+          <li><span>Begitu matang</span><h3>Tusuk</h3><p>Suhu dalam makanan minimal 75&nbsp;°C sebelum dikemas.</p></li>
+          <li><span>Sebelum berangkat</span><h3>Masuk box</h3><p>Enam ompreng tertutup, lalu box ditutup rapat.</p></li>
+          <li><span>Mulai jam 7</span><h3>Antar</h3><p>Suhu dicatat tiap menit, tanpa internet.</p></li>
+          <li><span>Di sekolah</span><h3>Bagikan</h3><p>Guru cukup melihat warna lampunya.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="lampu" class="band lamps">
+      <div class="wrap">
+        <h2>Sampai sekolah, lihat lampunya.</h2>
+        <ul>
+          <li data-lamp="G"><i></i><h3>Bagikan</h3><p>60&nbsp;°C ke atas dan belum 3,5&nbsp;jam sejak matang.</p></li>
+          <li data-lamp="Y"><i></i><h3>Bagikan duluan</h3><p>55 sampai 60&nbsp;°C, atau sudah lewat 3,5&nbsp;jam.</p></li>
+          <li data-lamp="R"><i></i><h3>Jangan dibagikan</h3><p>Di bawah 55&nbsp;°C, atau sudah 4&nbsp;jam.</p></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <img src="./logo.webp" width="640" height="142" alt="ThermoSafe MBG" loading="lazy">
+      <p class="team">Dibuat oleh Amalya, Febbi, Akbar, Andrian, Raja, dan Reynaldi.<br>Universitas Ahmad Dahlan dan SPPG Gunungpring.</p>
+      <details>
+        <summary>Sumber angka</summary>
+        <ul>
+          <li>Batas 4&nbsp;jam sejak matang: BGN, 11 Agustus 2026, <a href="https://nasional.kompas.com/read/2026/08/11/11480071/bgn-terapkan-rules-of-4-hours-mbg-harus-dimakan-maksimal-4-jam-usai-matang">Kompas</a>. Batas 60&nbsp;°C: BPOM.</li>
+          <li>Kasus 16&nbsp;jam: Kepala BGN, 7 Agustus 2026, <a href="https://investortrust.id/business/112170/temuan-bgn-makanan-mbg-baru-dibagikan-16-jam-setelah-dimasak">Investortrust</a>.</li>
+          <li>50.059 orang: Kemenkes per 2 September 2026, dibacakan di rapat DPR, <a href="https://www.pikiran-rakyat.com/news/pr-0110448219/50059-orang-terdampak-keracunan-mbg-dpd-sebut-sudah-jadi-alarm-nasional">Pikiran Rakyat</a>.</li>
+          <li>Jam masak, jam berangkat, dan batas 75&nbsp;°C: wawancara satu dapur SPPG, 20 November 2026.</li>
+          <li>Batas 55&nbsp;°C dan 3,5&nbsp;jam: ketentuan tim.</li>
+          <li>Suhu dan waktu di layar alat adalah contoh. Warna panas di animasi adalah ilustrasi, bukan hasil ukur. Model 3D dibuat dari CAD alat.</li>
+        </ul>
+      </details>
+    </div>
+  </footer>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
